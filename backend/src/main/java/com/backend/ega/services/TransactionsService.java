@@ -51,7 +51,8 @@ public class TransactionsService {
 
         // 2. Validate Balance
         double amount = input.getAmount();
-        if (input.getTransactionType() == TransactionType.WITHDRAWAL || input.getTransactionType() == TransactionType.TRANSFER) {
+        if (input.getTransactionType() == TransactionType.WITHDRAWAL
+                || input.getTransactionType() == TransactionType.TRANSFER) {
             if (sourceAccount.getBalance() < amount) {
                 return new ResponseEntity<>(HttpStatus.FORBIDDEN);
             }
@@ -62,18 +63,21 @@ public class TransactionsService {
         transaction.setAmount(amount);
         transaction.setTransactionType(input.getTransactionType());
         transaction.setDescription(input.getDescription());
-        transaction.setTransactionDate(input.getTransactionDate() != null ? input.getTransactionDate() : LocalDateTime.now());
+        transaction.setTransactionDate(
+                input.getTransactionDate() != null ? input.getTransactionDate() : LocalDateTime.now());
         transaction.setSourceAccount(sourceAccount);
 
         // 4. Handle Account Balances & Destination
-        if (transaction.getTransactionType() == TransactionType.WITHDRAWAL || transaction.getTransactionType() == TransactionType.TRANSFER) {
+        if (transaction.getTransactionType() == TransactionType.WITHDRAWAL
+                || transaction.getTransactionType() == TransactionType.TRANSFER) {
             sourceAccount.setBalance(sourceAccount.getBalance() - amount);
         } else if (transaction.getTransactionType() == TransactionType.DEPOSIT) {
             sourceAccount.setBalance(sourceAccount.getBalance() + amount);
         }
 
         if (transaction.getTransactionType() == TransactionType.TRANSFER) {
-            if (input.getDestinationAccount() == null || (input.getDestinationAccount().getId() == null && input.getDestinationAccount().getAccountNumber() == null)) {
+            if (input.getDestinationAccount() == null || (input.getDestinationAccount().getId() == null
+                    && input.getDestinationAccount().getAccountNumber() == null)) {
                 return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
             }
 
@@ -81,11 +85,17 @@ public class TransactionsService {
             if (input.getDestinationAccount().getId() != null) {
                 destinationAccount = accountsRepository.findById(input.getDestinationAccount().getId()).orElse(null);
             } else {
-                destinationAccount = accountsRepository.findByAccountNumber(input.getDestinationAccount().getAccountNumber()).orElse(null);
+                destinationAccount = accountsRepository
+                        .findByAccountNumber(input.getDestinationAccount().getAccountNumber()).orElse(null);
             }
 
             if (destinationAccount == null) {
                 return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+            }
+
+            // prevent same-account transfer
+            if (destinationAccount.getId().equals(sourceAccount.getId())) {
+                return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
             }
 
             destinationAccount.setBalance(destinationAccount.getBalance() + amount);
@@ -98,7 +108,7 @@ public class TransactionsService {
         // Save source account to ensure balance update is persisted
         sourceAccount = accountsRepository.save(sourceAccount);
         transaction.setSourceAccount(sourceAccount);
-        
+
         Transaction savedTransaction = transactionsRepository.save(transaction);
         return new ResponseEntity<>(savedTransaction, HttpStatus.CREATED);
     }
@@ -113,11 +123,17 @@ public class TransactionsService {
 
     public List<Transaction> getTransactionsByAccount(Long accountId) {
         return transactionsRepository.findAll().stream()
-                .filter(transaction ->
-                        transaction.getSourceAccount().getId().equals(accountId) ||
-                                (transaction.getDestinationAccount() != null &&
-                                        transaction.getDestinationAccount().getId().equals(accountId))
-                )
+                .filter(transaction -> transaction.getSourceAccount().getId().equals(accountId) ||
+                        (transaction.getDestinationAccount() != null &&
+                                transaction.getDestinationAccount().getId().equals(accountId)))
+                .collect(Collectors.toList());
+    }
+
+    public List<Transaction> getTransactionsByClient(Long clientId) {
+        return transactionsRepository.findAll().stream()
+                .filter(transaction -> transaction.getSourceAccount().getOwner().getId().equals(clientId) ||
+                        (transaction.getDestinationAccount() != null &&
+                                transaction.getDestinationAccount().getOwner().getId().equals(clientId)))
                 .collect(Collectors.toList());
     }
 }

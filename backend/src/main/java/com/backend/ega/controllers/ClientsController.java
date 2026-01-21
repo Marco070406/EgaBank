@@ -43,4 +43,9 @@ public class ClientsController {
     public ResponseEntity<Void> deleteClient(@PathVariable Long id) {
         return clientsService.deleteClient(id);
     }
+
+    @GetMapping("/search")
+    public List<Client> searchClients(@RequestParam String query) {
+        return clientsService.searchClients(query);
+    }
 }

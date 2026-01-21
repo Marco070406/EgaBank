@@ -9,4 +9,7 @@ public interface ClientsRepository extends JpaRepository<Client, Long> {
     Optional<Client> findByEmail(String email);
 
     boolean existsByEmail(String email);
+
+    java.util.List<Client> findByFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCaseOrEmailContainingIgnoreCase(
+            String firstName, String lastName, String email);
 }

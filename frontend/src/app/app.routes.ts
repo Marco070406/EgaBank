@@ -103,6 +103,13 @@ export const routes: Routes = [
             (m) => m.AdminDepositComponent
           ),
       },
+      {
+        path: 'admin/transfer',
+        loadComponent: () =>
+          import('./dashboard/admin/transfer/transfer.component').then(
+            (m) => m.AdminTransferComponent
+          ),
+      },
     ],
   },
 ];

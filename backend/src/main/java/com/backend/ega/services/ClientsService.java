@@ -35,10 +35,11 @@ public class ClientsService {
 
     /**
      * Crée un nouveau client avec mot de passe hashé
-     * @param email l'email du client
-     * @param password le mot de passe en clair
+     * 
+     * @param email     l'email du client
+     * @param password  le mot de passe en clair
      * @param firstName le prénom
-     * @param lastName le nom
+     * @param lastName  le nom
      * @return le client créé
      */
     public Client createClient(String email, String password, String firstName, String lastName) {
@@ -63,7 +64,7 @@ public class ClientsService {
      * Crée un nouveau client avec toutes les informations complètes
      */
     public Client createClient(String email, String password, String firstName, String lastName,
-                                String phoneNumber, String address, String gender, LocalDate birthDate) {
+            String phoneNumber, String address, String gender, LocalDate birthDate) {
         // Vérifier que l'email n'existe pas
         if (clientsRepository.existsByEmail(email)) {
             throw new IllegalArgumentException("L'email " + email + " existe déjà");
@@ -89,8 +90,8 @@ public class ClientsService {
      * Crée un nouveau client avec TOUS les champs incluant la nationalité
      */
     public Client createClient(String email, String password, String firstName, String lastName,
-                                String phoneNumber, String address, String gender, LocalDate birthDate,
-                                String nationality) {
+            String phoneNumber, String address, String gender, LocalDate birthDate,
+            String nationality) {
         // Vérifier que l'email n'existe pas
         if (clientsRepository.existsByEmail(email)) {
             throw new IllegalArgumentException("L'email " + email + " existe déjà");
@@ -159,5 +160,11 @@ public class ClientsService {
             return new ResponseEntity<>(HttpStatus.NO_CONTENT);
         }
         return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+    }
+
+    public List<Client> searchClients(String query) {
+        return clientsRepository
+                .findByFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCaseOrEmailContainingIgnoreCase(query,
+                        query, query);
     }
 }

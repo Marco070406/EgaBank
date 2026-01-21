@@ -108,4 +108,8 @@ export class BankService {
   createAccount(accountData: any): Observable<Account> {
     return this.http.post<Account>(`${this.API_BASE}/accounts`, accountData);
   }
+
+  searchClients(query: string): Observable<Client[]> {
+    return this.http.get<Client[]>(`${this.API_BASE}/clients/search?query=${query}`);
+  }
 }

@@ -17,7 +17,7 @@ public class AccountsController {
         this.accountsService = accountsService;
     }
 
-    @GetMapping
+    @GetMapping("/all")
     public List<Account> getAllAccounts() {
         return accountsService.getAllAccounts();
     }
@@ -27,7 +27,7 @@ public class AccountsController {
         return accountsService.getAccountById(id);
     }
 
-    @PostMapping
+    @PostMapping("/save")
     public ResponseEntity<Account> createAccount(@RequestBody Account account) {
         return accountsService.createAccount(account);
     }

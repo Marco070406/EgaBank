@@ -41,4 +41,9 @@ public class TransactionsController {
     public List<Transaction> getTransactionsByAccount(@PathVariable Long accountId) {
         return transactionsService.getTransactionsByAccount(accountId);
     }
+
+    @GetMapping("/client/{clientId}")
+    public List<Transaction> getTransactionsByClient(@PathVariable Long clientId) {
+        return transactionsService.getTransactionsByClient(clientId);
+    }
 }
